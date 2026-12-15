@@ -1196,6 +1196,10 @@ button.sqm{cursor:pointer}.sqm small{font-weight:700;font-size:.74rem;max-width:
 .xgo .fic{width:22px;height:22px;vertical-align:-6px}.xgo.fdno{filter:saturate(.6);opacity:.9}
 
 .cmap>img.cmill{display:none!important}
+.tmfd{margin-top:4px}
+.xd span .fic{width:18px;height:18px;vertical-align:-4px}
+.fprod{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:rgba(74,42,16,.08);border:1.5px dashed #c89050;text-align:left}
+.fpl{font-size:.82rem;font-weight:700;color:#4a2a10}.fpl small{font-weight:600;opacity:.75}.fpl .fic{width:16px;height:16px;vertical-align:-3px}.fpl.ok{color:#2f8a24}
 </style>
 </head>
 <body>
@@ -3472,7 +3476,8 @@ var GMOFF=[{k:"d5",t:"💎 ×5 алмазов",c:"ad",v:()=>0},{k:"dyn2",t:"🧨
 var GFB=[["cx","💰","×2 монеты"],["t2","👆","×2 сила тапа"],["rg","⚡","энергия ×3"],["lk","🍀","удача +25%"]];
 function gCur(){const g=s.gst;return g&&Date.now()<g.t1?g:null}
 function gLeft(){const g=gCur();if(!g)return"";const r=Math.max(0,Math.ceil((g.t1-Date.now())/1000));return Math.floor(r/60)+":"+String(r%60).padStart(2,"0")}
-function gSpawn(){const now=Date.now(),pool=GKEYS.filter(k=>k!==s.glast),k=pool[Math.floor(Math.random()*pool.length)];
+function gFortLeft(){const d=new Date().toDateString();if(!s.gfc||s.gfc.d!==d)s.gfc={d,n:0};return 2-s.gfc.n}
+function gSpawn(){const now=Date.now();let pool=GKEYS.filter(k=>k!==s.glast&&(k!=="fort"||gFortLeft()>0));if(!pool.length)pool=GKEYS.filter(k=>k!=="fort");const k=pool[Math.floor(Math.random()*pool.length)];if(k==="fort"){gFortLeft();s.gfc.n++}
  s.gst={k,t0:now,t1:now+GSTAY,done:0,shown:0};s.glast=k;s.gnx=now+GGAP;
  if(k==="merc"){const a=GMOFF.map((_,i)=>i).sort(()=>Math.random()-.5);s.gst.of=a.slice(0,2);s.gst.ob=[0,0]}
  save();const G=GST[k];toast(G.ic+" "+G.t);snd(S.met);vib([20,40,20]);gUI();if($("cmap"))gCity()}
@@ -3684,8 +3689,8 @@ var HUNT=[{m:15,meat:1,risk:.05,l:"15 минут"},{m:60,meat:2,risk:.10,l:"1 ч
 var HHIRE=[3,5,8],HMAX=3;
 var HLOSS=["🐺 его утащили волки","🌲 он заблудился в чаще","🐻 он не вернулся с медвежьей тропы","🏞️ он сорвался в овраг"];
 function fmOn(){return !!(s.fm&&uOn("exp"))}
-function fmInit(){if(s.fm||!uOn("exp"))return;const now=Date.now();s.fm={w:0,f:10,ft:now,br:5,mt:0,pie:1,bq:[],hu:[{id:1,n:HNAMES[0],c:0,xp:0}],hn:1,hunt:null,ads:{d:"",f:0,b:0,h:0}};s.b.mill=Math.max(1,s.b.mill||0);save();
- setTimeout(()=>celeb("🌾","Открыта мельница!","В городе появилась мельница с полем. Выращивай пшено, пеки хлеб 🍞 и мясные пироги 🥧 — теперь походы стоят еду, а не монеты. Подарок: 5 🍞, 1 🥧 и первый охотник!"),1200)}
+function fmInit(){if(s.fm||!uOn("exp"))return;const now=Date.now();s.fm={w:0,f:10,ft:now,br:5,mt:0,pie:3,bq:[],hu:[{id:1,n:HNAMES[0],c:0,xp:0}],hn:1,hunt:null,ads:{d:"",f:0,b:0,h:0}};s.b.mill=Math.max(1,s.b.mill||0);save();
+ setTimeout(()=>celeb("🌾","Открыта мельница!","В городе появилась мельница с полем. Выращивай пшено, пеки хлеб 🍞 и мясные пироги 🥧 — теперь походы стоят еду, а не монеты. Подарок: 5 🍞, 3 🥧 и первый охотник!"),1200)}
 function fmAds(){const d=new Date().toDateString();if(!s.fm.ads||s.fm.ads.d!==d)s.fm.ads={d,f:0,b:0,h:0};return s.fm.ads}
 function fmAccrue(){if(!s.fm)return;const now=Date.now(),cap=fmCapN();if(s.fm.f<cap)s.fm.f=Math.min(cap,s.fm.f+(now-s.fm.ft)/60000*fmRate());s.fm.ft=now;
  let ch=false;while(s.fm.bq.length&&s.fm.bq[0].t1<=now){const it=s.fm.bq.shift();if(it.k==="b")s.fm.br++;else s.fm.pie++;ch=true}return ch}
@@ -3720,7 +3725,7 @@ function hSpr(h,sz){return'<span class="hspr" style="width:'+sz+'px;height:'+Mat
 function showMill(tab){if(!fmOn()){toast("🔒 Мельница откроется вместе с походами");return}if(tab)fmTab=tab;fmAccrue();const F=s.fm,L=fmL(),A=fmAds();
  let h='<div id="fmwin"><div class="fmhd"><img src="'+MA.miller+'" alt=""><div><h3>🌾 Мельница</h3><small>ур. '+L+' / 10 · '+fmRateTxt()+'</small></div></div>';
  h+='<div class="fmres"><span>'+FIC.w+'<b>'+f(F.w)+'</b><small>амбар</small></span><span>'+FIC.b+'<b>'+F.br+'</b><small>хлеб</small></span><span>'+FIC.p+'<b>'+F.pie+'</b><small>пироги</small></span><span>'+FIC.m+'<b>'+F.mt+'</b><small>мясо</small></span></div>';
- h+='<div class="xtabs f3 fmtabs"><button data-ft="field" class="'+(fmTab==="field"?"on":"")+'">🌾 Поле</button><button data-ft="bake" class="'+(fmTab==="bake"?"on":"")+'">🍞 Пекарня'+(F.bq.length?' <i class="fmq">'+F.bq.length+'</i>':'')+'</button><button data-ft="hunt" class="'+(fmTab==="hunt"?"on":"")+'">🏹 Охота'+(hDone()?' <i class="d"></i>':'')+'</button></div>';
+ h+=fmProdLine();h+='<div class="xtabs f3 fmtabs"><button data-ft="field" class="'+(fmTab==="field"?"on":"")+'">🌾 Поле</button><button data-ft="bake" class="'+(fmTab==="bake"?"on":"")+'">🍞 Пекарня'+(F.bq.length?' <i class="fmq">'+F.bq.length+'</i>':'')+'</button><button data-ft="hunt" class="'+(fmTab==="hunt"?"on":"")+'">🏹 Охота'+(hDone()?' <i class="d"></i>':'')+'</button></div>';
  if(fmTab==="field"){const cap=fmCapN(),fl=Math.floor(F.f),pc=Math.min(100,F.f/cap*100),full=F.f>=cap;
   h+='<div class="fmfield"><img src="'+MA["mill"+fmField()]+'" alt=""></div><div class="xpb fmbar"><i style="width:'+pc+'%"></i><span>'+FIC.w+' '+fl+' / '+cap+'</span></div>';
   h+='<p class="xsub fmc">'+(full?'<b>Поле созрело полностью — пшено больше не растёт. Собери урожай!</b>':'Пшено растёт само, даже когда игра закрыта: '+fmRateTxt()+'. Полное поле через '+xDurTxt((cap-F.f)/fmRate())+'.')+'</p>';
@@ -3793,7 +3798,7 @@ function hSync(){const V=window.CVV;if(!V||!s.fm)return;const home=hHome().map(x
  home.forEach(hc=>{if(V.some(v=>v.ch===hc))return;const v=V.find(z=>z.ch<30&&!(z.lk>0)&&!(z.tk>0));if(!v)return;v.ch=hc;pplBg(v.sp,hc,v.back)})}
 {const _ca2=cityAnim;cityAnim=function(){_ca2.apply(this,arguments);try{hSync()}catch(e){}}}
 /* --- походы за еду --- */
-function xFood(r,d){const o=d<2?{b:[1,2][d],p:0}:{b:0,p:[1,2][d-2]};if(r>=4){if(o.p)o.p++;else o.b++}return o}
+function xFood(r,d){return{b:0,p:[2,3,6,12][d]+(r>=4?1:0)}}
 function xFoodTxt(o){return (o.b?FIC.b+" "+o.b:"")+(o.p?FIC.p+" "+o.p:"")}
 function xFoodOk(o){return s.fm&&s.fm.br>=o.b&&s.fm.pie>=o.p}
 {const _xp=xPlan;xPlan=function(r,d,ids){const P=_xp.apply(this,arguments);if(fmOn()){P.cost=0;P.food=xFood(r,d)}return P}}
@@ -3803,6 +3808,7 @@ function xFoodOk(o){return s.fm&&s.fm.br>=o.b&&s.fm.pie>=o.p}
 {const _se4=showExp;showExp=function(){_se4.apply(this,arguments);if(!fmOn()||xTab==="team")return;const C=$("card");if(!C)return;fmAccrue();
  const anchor=C.querySelector(".xslots")||C.querySelector(".xlh");if(anchor&&!C.querySelector(".fdbar")){const d=document.createElement("div");d.className="fdbar";
   d.innerHTML='<span>'+FIC.b+'<b>'+s.fm.br+'</b></span><span>'+FIC.p+'<b>'+s.fm.pie+'</b></span><span>'+FIC.m+'<b>'+s.fm.mt+'</b></span><button id="fdgo">🌾 Мельница'+(fmAttn()?' <i class="d"></i>':'')+'</button>';anchor.before(d)}
+ C.querySelectorAll("[data-xd]").forEach(b=>{const sp=b.querySelector("span");if(sp)sp.innerHTML=xFoodTxt(xFood(xSel,+b.dataset.xd))});
  const go=$("xgo");if(go&&!s.xq[xSlot]){const o=xFood(xSel,xDur),ok=xFoodOk(o);go.disabled=false;go.innerHTML=ok?"Отправить отряд · "+xFoodTxt(o):"Нужно "+xFoodTxt(o)+" — на мельницу";go.classList.toggle("fdno",!ok)}}}
 {const o=showMill;showMill=function(){const open=$("modal").classList.contains("show"),a=[...arguments];
  if(NDEP===0){if(!open)NST=[];else if(NCUR&&NCUR.n!=="showMill"&&!NBACK){NST.push(NCUR)}NCUR={n:"showMill",a:[]}}
@@ -3824,6 +3830,37 @@ GVP=[[-90,660],[100,650],[250,660],[330,720],[420,790],[520,830],[650,800],[850,
 window.CVV=null;
 
 if(s.fm&&s.fm.f>fmCapN())s.fm.f=fmCapN();
+/* ===== шахтёры за еду: найм за пироги, прокачка за хлеб ===== */
+function mHirePie(){return 2+s.mn.length}
+function mUpBread(m){return m.lv+1}
+function fmHas(k){return s.fm?(k==="p"?s.fm.pie:s.fm.br):0}
+function mHire(r){if(s.mn.length>=MMAX){toast("Отряд полон: максимум "+MMAX+" шахтёров");snd(S.err);return}const c=mHirePie();
+ if(fmHas("p")<c){toast("Нужно "+c+" 🥧 мясных пирогов — их пекут на мельнице");snd(S.err);return}
+ s.fm.pie-=c;const used=s.mn.map(m=>m.n),free=MNAMES.filter(n=>!used.includes(n)),n=free.length?free[Math.floor(Math.random()*free.length)]:"Шахтёр "+(s.mnN+1);
+ const m={id:++s.mnN,n,r,lv:1,xp:0,pc:0};s.mn.push(m);snd(S.buy);vib([15,20,30]);save();upd();toast(MR[r].ic+" "+n+" ("+MR[r].n.toLowerCase()+") в отряде!");showExp()}
+function mUp(id){const m=mById(id);if(!m||m.lv>=MLV||m.xp<mNeed(m.lv))return;const c=mUpBread(m);
+ if(fmHas("b")<c){toast("Нужно "+c+" 🍞 хлеба");snd(S.err);return}
+ s.fm.br-=c;m.xp-=mNeed(m.lv);m.lv++;s.st.mup=(s.st.mup||0)+1;snd(S.loc);vib([15,25,40]);save();upd();toast("⬆️ "+m.n+" теперь "+m.lv+" ур.");showExp()}
+function mFire(id){const m=mById(id);if(!m)return;if(mBusy(id)){toast("Нельзя уволить: "+m.n+" сейчас в походе");snd(S.err);return}
+ if(mFireAsk!==id){mFireAsk=id;snd(S.cup);vib(8);showExp();return}
+ mFireAsk=null;s.mn=s.mn.filter(z=>z!==m);if(Array.isArray(xPick))xPick=xPick.filter(z=>z!==id);snd(S.cup);vib([15,20,15]);toast("👋 "+m.n+" покинул отряд");save();upd();showExp()}
+function teamHtml(){const busyN=s.mn.filter(m=>mBusy(m.id)).length;let h='<div class="tmsum"><span>👥 Шахтёров: <b>'+s.mn.length+' / '+MMAX+'</b></span><span>✅ Свободны: <b>'+(s.mn.length-busyN)+'</b></span><span>⏳ В походе: <b>'+busyN+'</b></span></div>';
+ h+='<div class="fdbar tmfd"><span>'+FIC.b+'<b>'+fmHas("b")+'</b></span><span>'+FIC.p+'<b>'+fmHas("p")+'</b></span><button id="fdgo">🌾 Мельница</button></div>';
+ if(s.mn.length<MMAX){const c=mHirePie(),ok=fmHas("p")>=c;h+='<div class="mhire"><div class="xpkh"><b>➕ Нанять шахтёра</b><small>цена: '+FIC.p+' '+c+'</small></div><div class="mhl">'+MRK.map(r=>`<div class="mh2">${mAv({r,lv:1},40)}<b>${MR[r].n}</b><small>${MR[r].d}</small><small class="mh2e">ур.1: ${mEffTxt({r,lv:1})}</small><button class="mup" data-hire="${r}"${ok?"":" disabled"}>Нанять · ${c} 🥧</button></div>`).join("")+'</div></div>'}
+ else h+='<p class="xsub" style="text-align:center">Отряд полон (6 из 6). Уволь кого-нибудь, чтобы нанять нового.</p>';
+ if(!s.mn.length)h+='<p class="xsub" style="text-align:center;margin:10px 0">Шахтёры ходят в экспедиции и усиливают их. За каждый поход они получают опыт, а с уровнем растёт их умение.</p>';
+ else h+='<div class="xpkh" style="margin-top:12px"><b>🧑‍🏭 Мой отряд</b></div><div class="mlist">'+s.mn.map(m=>{const R=MR[m.r],need=mNeed(m.lv),busy=mBusy(m.id),slot=s.xq.findIndex(x=>x&&x.m&&x.m.includes(m.id)),mx=m.lv>=MLV,ready=!mx&&m.xp>=need,c=mUpBread(m),nx={r:m.r,lv:m.lv+1};
+ return`<div class="mcard${busy?" busy":""}"><div class="mtop">${mAv(m,46)}<div class="minfo"><b>${m.n}</b><small style="color:${R.c}">${R.ic} ${R.n} · ур. ${m.lv}</small><small>Сейчас: <b>${mEffTxt(m)}</b>${mx?"":" → ур. "+(m.lv+1)+": "+mEffTxt(nx)}</small></div>${busy?`<span class="mbusy">⏳ Отряд ${slot+1}</span>`:'<span class="mfree">✅ свободен</span>'}</div>
+<div class="xpb mxp"><i style="width:${mx?100:Math.min(100,m.xp/need*100)}%"></i><span>${mx?"Максимальный уровень":"Опыт "+f(Math.min(m.xp,need))+" / "+f(need)}</span></div>
+<div class="mbtn">${mx?'':ready?`<button class="mup" data-up="${m.id}"${fmHas("b")<c?" disabled":""}>⬆️ Повысить · ${c} 🍞</button>`:`<button class="mup" disabled>⬆️ Нужно ещё ${f(need-m.xp)} опыта</button>`}${busy?'':`<button class="mfire" data-fire="${m.id}">${mFireAsk===m.id?"Точно уволить?":"👋 Уволить"}</button>`}</div></div>`}).join("")+'</div><p class="xsub" style="text-align:center;margin-top:8px">Опыт дают походы: сколько минут длился поход, столько опыта. Шахтёров нанимают за мясные пироги 🥧, а повышают за хлеб 🍞.</p>';
+ return h}
+
+
+function fmProdLine(){const F=s.fm,now=Date.now(),items=[];
+ if(F.bq.length){const cb=F.bq.filter(z=>z.k==="b").length,cp=F.bq.filter(z=>z.k==="p").length;items.push('<span class="fpl">🔥 Печётся: '+(cb?FIC.b+cb+' ':'')+(cp?FIC.p+cp+' ':'')+'<small>· всё через '+xFmt(F.bq[F.bq.length-1].t1-now)+'</small></span>')}
+ if(F.hunt){items.push(now>=F.hunt.t1?'<span class="fpl ok">🏹 Охотники вернулись — встреть их!</span>':'<span class="fpl">🏹 На охоте: '+F.hunt.ids.length+' '+pl(F.hunt.ids.length,"охотник","охотника","охотников")+' <small>· вернутся через '+xFmt(F.hunt.t1-now)+'</small></span>')}
+ const cap=fmCapN();items.push(F.f>=cap?'<span class="fpl ok">🌾 Поле созрело — собери урожай!</span>':'<span class="fpl">🌾 Растёт пшено: '+Math.floor(F.f)+' / '+cap+' <small>· полное через '+xDurTxt((cap-F.f)/fmRate())+'</small></span>');
+ return'<div class="fprod">'+items.join("")+'</div>'}
 </script>
 </body>
 </html>
