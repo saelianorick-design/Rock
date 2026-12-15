@@ -1147,6 +1147,7 @@ button.sqm{cursor:pointer}.sqm small{font-weight:700;font-size:.74rem;max-width:
 .cppl .cgst,.cppl .cveh{isolation:isolate}
 .goff .xci,.gown .xci{width:18px;height:18px;vertical-align:-3px}.goff .shi,.gown .shi{width:18px;height:18px;vertical-align:-3px}
 .goff .gbtn.sm{min-width:96px}
+.xrc{min-width:0}.xrc b{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2874,7 +2875,7 @@ const g=x.g+(bonus&&bonus.t==="c"?bonus.v:0),dd=x.dd+(bonus&&bonus.t==="d"?bonus
 const GD=gGive(x),PT=fPartsGain(x.r,x.d)+(x.pt||0);s.gpt[xG(x)]+=fPartsGain(x.r,x.d);const EX=evExtra(x);const AF=artRoll(x),MF=mfRoll(x);if(AF)setTimeout(()=>celeb(AF.ic,"Найден артефакт!","«"+AF.n+"»: "+AF.d+". Бонус действует навсегда."),2600);const sq=(x.m||[]).map(mById).filter(Boolean),xpG=Math.round(D.m*(1+artB("mxp")));sq.forEach(m=>{if(m.lv<MLV)m.xp+=xpG});const canUp=sq.filter(m=>m.lv<MLV&&m.xp>=mNeed(m.lv));
 s.c+=g;s.d+=dd;s.sh+=sh;s.st.de+=dd;if(s.st.she!=null)s.st.she+=sh;s.st.xp++;s.xq[xSlot]=null;save();upd();chkAch&&chkAch();
 const SHI2=typeof SHI!=="undefined"?SHI:"☄️",CI=typeof COINI!=="undefined"?COINI:"🪙";
-const cards=[[CI,'+<em data-cu="'+g+'">0</em> '+pl(g,"монета","монеты","монет"),"c"],dd&&["💎","+"+dd+" "+pl(dd,"алмаз","алмаза","алмазов"),"d"],sh&&[SHI2,"+"+sh+" "+pl(sh,"осколок","осколка","осколков"),"s"],["🔩","+"+PT+" "+pl(PT,"деталь","детали","деталей")+" "+GEL[xG(x)].ic,"p"]].filter(Boolean);
+const cards=[[CI,'+<em data-cu="'+g+'">0</em> '+(g>=1e7?"монет":pl(g,"монета","монеты","монет")),"c"],dd&&["💎","+"+dd+" "+pl(dd,"алмаз","алмаза","алмазов"),"d"],sh&&[SHI2,"+"+sh+" "+pl(sh,"осколок","осколка","осколков"),"s"],["🔩","+"+PT+" "+pl(PT,"деталь","детали","деталей")+" "+GEL[xG(x)].ic,"p"]].filter(Boolean);
 const wide=[bonus&&["⭐","<b>Бонус!</b> "+bonus.l,"gold"],AF&&["🏺","<b>Артефакт:</b> "+AF.n,"art"],MF&&["🗺️","<b>Фрагмент древней карты</b> ("+s.mf+"/"+MFN+")","map"],
 GD&&[gTile(GD.it),'<b style="color:'+GQ[GD.it.q].c+'">'+gName(GD.it)+'</b><small>'+GQ[GD.it.q].n+(GD.full?" · сумка полна → 🔩 "+GD.full:GD.dup?" · повтор → ур. "+GD.it.lv:GD.eq?" · сразу надето":"")+'</small>',"gear"],
 ...EX.map(G=>[gTile(G.it),'<b style="color:'+GQ[G.it.q].c+'">'+gName(G.it)+'</b><small>находка из события'+(G.full?" → 🔩 "+G.full:G.dup?" · повтор → ур. "+G.it.lv:"")+'</small>',"gear"])].filter(Boolean);
@@ -2892,7 +2893,7 @@ $("xrx").onclick=closeM;$("xrnew").onclick=()=>{snd(S.cup);showExp()};if($("xrup
 const W=$("xrchw"),lid=W.querySelector(".xrlid"),heap=W.querySelector(".xrheap"),body=W.querySelector(".xrch");snd(S.brk);vib([30,40,60]);
 const tw=(d,fn,done)=>{const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/d);fn(k);if(k<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 const lidSet=k=>{lid.setAttribute("transform",`translate(0 ${-48*k}) translate(0 64) scale(1 ${1-.55*k}) translate(0 -64)`);heap.setAttribute("transform",`translate(0 ${18*(1-Math.min(1,k))})`);heap.style.opacity=Math.min(1,k*1.4)};
-const cu=()=>{W.closest(".card").querySelectorAll("[data-cu]").forEach(e=>{const to=+e.dataset.cu,t0=performance.now()+1000;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));e.textContent=f(Math.round(to*(1-Math.pow(1-k,3))));if(k<1&&e.isConnected)requestAnimationFrame(st)};requestAnimationFrame(st)})};
+const cu=()=>{W.closest(".card").querySelectorAll("[data-cu]").forEach(e=>{const to=+e.dataset.cu,t0=performance.now()+1000;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));e.textContent=(to>=1e7?fs:f)(Math.round(to*(1-Math.pow(1-k,3))));if(k<1&&e.isConnected)requestAnimationFrame(st)};requestAnimationFrame(st)})};
 const pops=()=>{const n=W.closest(".card").querySelectorAll(".xrc,.xrw").length;for(let i=0;i<n;i++)setTimeout(()=>{snd(S.cup);vib(8)},1000+i*180)};
 if(RM){lidSet(1);W.classList.add("open");cu();return}
 lidSet(0);tw(520,k=>body.setAttribute("transform",`rotate(${Math.sin(k*Math.PI*5)*3*(1-k)} 80 110)`));
