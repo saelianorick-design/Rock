@@ -3942,14 +3942,18 @@ function sndCrack(){if(!s.snd)return;try{const a=acGet(),t=a.currentTime,sr=a.sa
  const nb=(sec,shape)=>{const len=Math.max(1,Math.floor(sr*sec)),b=a.createBuffer(1,len,sr),d=b.getChannelData(0);for(let i=0;i<len;i++){const k=i/len;d[i]=(Math.random()*2-1)*shape(k)}return b};
  const play=(buf,t0,filt,fq,q,vol)=>{const s0=a.createBufferSource();s0.buffer=buf;const f=a.createBiquadFilter();f.type=filt;f.frequency.value=fq;f.Q.value=q;const g=a.createGain();g.gain.value=vol;s0.connect(f);f.connect(g);g.connect(out);s0.start(t0)};
  const tone=(fq,t0,dur,ty,vol,to)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(fq,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dur+.05)};
- play(nb(.045,k=>Math.pow(1-k,3)),t,"highpass",1800*P,.7,.7);
- play(nb(.03,k=>Math.pow(1-k,4)),t+.012,"bandpass",3200*P,1.2,.4);
- play(nb(.3+Math.random()*.15,k=>Math.pow(1-k,2.4)*(k<.02?k/.02:1)),t+.005,"lowpass",C.body*v,.9,.7);
- tone(95*P,t,.13,"triangle",.3,60*P);
- const n=7+Math.floor(Math.random()*6);for(let j=0;j<n;j++){const k=j/n,tt=t+.07+k*.5+Math.random()*.06;play(nb(.008+Math.random()*.014,x=>Math.pow(1-x,2)),tt,"bandpass",(1500+Math.random()*3000)*P,2+Math.random()*3,(.3-.2*k)*(.6+Math.random()*.6))}
+ /* 1. серия сухих трещин с неровным ритмом (без яркого «хлопка») */
+ [0,.017,.04,.068,.105].forEach((d,j)=>play(nb(.012+Math.random()*.012,k=>Math.pow(1-k,5)),t+d+Math.random()*.008,"bandpass",(650+Math.random()*850)*P,3+Math.random()*2,.5-.07*j));
+ /* 2. глухой удар каменной массы */
+ play(nb(.25,k=>Math.pow(1-k,3)),t,"lowpass",260*P,.7,.9);
+ tone(72*P,t,.22,"sine",.4,38*P);
+ /* 3. скрежет раскола: шершавый зернистый шум */
+ play(nb(.45+Math.random()*.15,k=>(k<.08?k/.08:1)*Math.pow(1-k,1.8)*(.5+.5*Math.random())),t+.03,"bandpass",C.body*v*.8,1.1,.5);
+ /* 4. осыпь: камешки падают и постукивают */
+ const n=9+Math.floor(Math.random()*6);for(let j=0;j<n;j++){const k=j/n,tt=t+.12+k*.6+Math.random()*.08;play(nb(.006+Math.random()*.01,x=>Math.pow(1-x,3)),tt,"bandpass",(900+Math.random()*1800)*P,4+Math.random()*4,(.26-.17*k)*(.6+Math.random()*.6))}
  const sc=[0,3,5,7,10,12,15],base=[0,523,740,880,0,1046][VL()]||600;
  if(C.tail==="chime"||C.tail==="shim"){const m=C.tail==="shim"?5:3;for(let j=0;j<m;j++)tone(base*2**(sc[Math.floor(Math.random()*sc.length)]/12),t+.05+j*.07+Math.random()*.04,.6+Math.random()*.5,"sine",.05)}
- if(C.tail==="ring"){const f=380+Math.random()*120;tone(f,t+.01,.9,"square",.018,f*.97);tone(f*2.76,t+.01,.6,"sine",.04)}
+ if(C.tail==="ring"){const f=380+Math.random()*120;tone(f*2.76,t+.01,.3,"sine",.025)}
  if(C.tail==="glass"){for(let j=0;j<2;j++)tone(1800+Math.random()*1400,t+.02+j*.05,.35,"triangle",.05)}
  if(C.tail==="hiss"){play(nb(.9,k=>Math.pow(1-k,1.5)*(k<.1?k/.1:1)),t+.05,"highpass",3500,.5,.22);tone(55,t,.8,"sine",.25,38)}
  if(C.tail==="peb"&&Math.random()<.5)play(nb(.25,k=>Math.pow(1-k,2)),t+.1,"lowpass",400,.7,.4)
