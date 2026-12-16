@@ -1370,8 +1370,7 @@ function SLY(y,a){return y<=a?y:SLR(a*Math.pow(y/a,SLK))}
 T.forEach(x=>{x.y=SLY(x.y,50);x.c=SLC(x.c)});
 A.forEach(x=>{x.c0=x.c;x.r=SLY(x.r,40);x.c=SLC(x.c)});
 L.forEach(x=>{x.m=Math.round(Math.pow(x.m,SLK)*2)/2;x.c=SLC(x.c)});
-var slFull=0;function slCap(){try{if(s.c>SLCAP){s.c=SLCAP;if(!slFull){slFull=1;toast("💰 Казна полна: максимум 999 999 монет")}}else if(s.c<SLCAP*.9)slFull=0}catch(e){}}
-setInterval(slCap,250);
+
 const STV=[0,1,2,3,4,5],SCV=[-1,-1,-1,-1,-1,-1],STF=["","","","","",""],FXC=["#fff2a0","#ffb060","#ffd9a8","#9ff0d0","#ffa060","#ffd770"];
 const pick=t=>'<svg class="ico" viewBox="0 0 32 32"><path d="M7 27L21 12" stroke="#8a5a2b" stroke-width="3.2" stroke-linecap="round"/><path d="M5 13Q15 3 28 11Q16 8 5 13Z" fill="'+(t?"#9b5de5":"#fff")+'" stroke="#3b2a1a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const drill=t=>{const F=t==2?"#fff7dc":"#efe3ff",S=t==2?"#f2b705":"#7b3fe4";return '<svg class="ico" viewBox="0 0 32 32"><polygon points="16,3 23,17 9,17" fill="'+(t==2?F:"#9b5de5")+'" stroke="#f2b705" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="17" width="10" height="11" rx="2" fill="'+F+'" stroke="#f2b705" stroke-width="2"/><path d="M12 21h8M12 25h8" stroke="'+S+'" stroke-width="1.8"/></svg>'};
@@ -1468,7 +1467,9 @@ else h+=ucard(tool(i),T[i].n,'+'+f(ty(i))+' за тап','Ур. '+(i+1),[0,''],'
 if(s.t>=T.length-1)h+='<div class="bon" style="color:#f6dcae">Лучший инструмент куплен</div>'}
 h+='</div>';
 $("panel").innerHTML=h;const nw=document.getElementById("plist");if(nw)nw.scrollTop=sc;theme();upd()}
-function upd(){slCap();document.querySelectorAll("[data-cost]").forEach(b=>{const c=+b.dataset.cost;b.disabled=s.c<c;const u=b.closest(".uc");if(u&&c>0){const p=Math.min(100,Math.floor(s.c/c*100)),i=u.querySelector(".pb i"),e=u.querySelector(".pt");if(i)i.style.width=p+"%";if(e)e.textContent=p+"%"}})}
+function upd(){document.querySelectorAll("[data-cost]").forEach(b=>{const c=+b.dataset.cost;b.disabled=s.c<c;const u=b.closest(".uc");if(u&&c>0){const p=Math.min(100,Math.floor(s.c/c*100)),i=u.querySelector(".pb i"),e=u.querySelector(".pt");if(i)i.style.width=p+"%";if(e)e.textContent=p+"%"}});plSort()}
+/* то, что можно купить или улучшить прямо сейчас, поднимается наверх списка */
+function plSort(){const P=document.getElementById("plist");if(!P)return;const cs=[...P.children].filter(e=>e.classList.contains("uc"));if(cs.length<2)return;cs.forEach((e,i)=>{if(e.dataset.o==null)e.dataset.o=i});const rk=e=>{const b=e.querySelector("button.buy[data-cost]");return b&&!b.disabled?0:1};const w=cs.slice().sort((a,b)=>rk(a)-rk(b)||a.dataset.o-b.dataset.o);if(w.every((e,i)=>e===cs[i]))return;const an=cs[cs.length-1].nextSibling;w.forEach(e=>P.insertBefore(e,an))}
 function navSet(n){document.querySelectorAll(".nv").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showProgress(){const un=s.city||(s.ex||0)>0;modal('<h3>Прогресс</h3><button class="row" id="pgS">📊 Статистика</button><button class="row" id="pgA">🏆 Ачивки</button><button class="row" id="pgC">🎁 Награды и задания</button><button class="row" id="pgK"'+(un?'':' style="opacity:.6"')+'>🌳 Умения'+(un?'':' 🔒')+'</button><button class="row" id="pgMap">⛰️ Карта камней · '+(s.l+1)+'/'+L.length+'</button><button class="row" id="pgR">🏺 Артефакты · '+ART.filter(a=>s.art[a.id]).length+'/'+ART.length+'</button>','Закрыть');$("pgR").onclick=showArt;$("pgMap").onclick=showStones;
 $("pgS").onclick=showStats;$("pgA").onclick=showAch;$("pgC").onclick=showCal;$("pgK").onclick=()=>{if(un)showSkills();else toast("🔒 Умения откроются вместе с городом или после первого осколка")}}
