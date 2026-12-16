@@ -3982,7 +3982,7 @@ var STORY=[
 {id:8,t:"Правда в недрах",img:"s8",L:[["z","Шахтёр, послушай, пока никто не видит. Карты не врут: король ищет Сердце не для королевства."],["z","Он хочет, чтобы удача была только у него. Шестой осколок давно лежит в его сокровищнице."],["j","Зарина права. Это король когда-то и расколол Сердце: целое оно не слушалось его."],["h","А ты откуда знаешь?"],["j","(снимает колпак) Я последний из Хранителей Сердца. Колпак — лучшая маскировка: шута никто не слушает."],["d","Последний осколок ждёт тебя у звёзд. Решай, в чьи руки я попаду."]]},
 {id:9,t:"Кому отдать Сердце",img:"s9",ch:1,L:[["d","Все осколки здесь. Я снова целое. Кому ты меня отдашь?"],["k","Мне, шахтёр! Я построил тебе город. Со мной ты будешь богат до конца дней."],["j","Отдай его камням. Пусть удача снова будет у всех, а не у одного."],["z","А можно ведь и оставить себе. Тот, кто держит Сердце, сам решает, кому везёт."]]},
 {id:10,t:"Эпилог",img:"s10",L:[["z","Сердце снова раскололось, шахтёр. Так было всегда. Но теперь ты знаешь, где искать."],["h","Значит, снова в лес."],["z","Снова в лес. Только теперь лес знает тебя."]]}];
-var SEND={king:{ic:"👑",n:"Отдать королю",b:"+25% монет до нового круга"},free:{ic:"🪨",n:"Вернуть камням",b:"+1 ☄️ за каждый 10-й камень до нового круга"},self:{ic:"✋",n:"Оставить себе",b:"+5% шанс 💎 при расколе до нового круга"}};
+var SEND={king:{ic:"👑",n:"Отдать королю",b:"+25% монет навсегда"},free:{ic:"🪨",n:"Вернуть камням",b:"+1 ☄️ за каждый 10-й камень навсегда"},self:{ic:"✋",n:"Оставить себе",b:"+5% шанс 💎 при расколе навсегда"}};
 function styS(){if(!s.story)s.story={seen:{},end:null,endEx:null};return s.story}
 function styImg(k){return SIMG[k]||(typeof GIMG!=="undefined"&&GIMG[k])||""}
 function styWhen(id){const X=s.ex||0,Q=styS();switch(id){case 1:return true;case 2:return s.l>=1;case 3:return s.l>=2;case 4:return !!s.city;case 5:return X>=1;case 8:return s.l>=4;case 9:return s.l>=5;case 10:return !!Q.seen[9]&&Q.endEx!=null&&X>Q.endEx}return false}
@@ -4003,9 +4003,7 @@ function styPlay(id,replay){const sc=id==="c"?{id:"c",t:"Сердце снова
  o.querySelector(".styi").onclick=()=>{if(i<sc.L.length)add()};
  add()}
 function styTick(){if(styOpen||!s)return;if(typeof fight!=="undefined"&&fight)return;const Q=styS();
- if(Q.end&&(s.ex||0)!==Q.endEx){Q.end=null;save()}
- for(const sc of STORY){if(!Q.seen[sc.id]&&styWhen(sc.id)){styPlay(sc.id);return}}
- if(Q.seen[9]&&!Q.end&&Q.endEx!=null&&(s.ex||0)!==Q.endEx&&s.l>=5)styPlay("c")}
+  for(const sc of STORY){if(!Q.seen[sc.id]&&styWhen(sc.id)){styPlay(sc.id);return}}}
 /* старые сохранения: уже пройденное — сразу в Летопись, без показа */
 (function(){if(s.story)return;const Q=styS();if((s.st&&s.st.br||0)>40){STORY.forEach(sc=>{if(sc.id!==10&&styWhen(sc.id))Q.seen[sc.id]=1});if((s.ex||0)>=1)Q.seen[6]=1;if((s.st&&s.st.xp||0)>=1)Q.seen[7]=1;Q.seen[1]=1;save();setTimeout(()=>toast("📜 В игре появился сюжет! Прошлые главы — в «Прогресс → Летопись»"),2500)}})();
 setTimeout(()=>{styTick();setInterval(styTick,1500)},1200);
@@ -4015,7 +4013,7 @@ setTimeout(()=>{styTick();setInterval(styTick,1500)},1200);
 /* Летопись */
 function showChron(){const Q=styS();let h='<div class="xhd"><span>ЛЕТОПИСЬ</span></div><p class="shhint">Все главы истории, которые ты уже прошёл. Нажми, чтобы перечитать.</p>';
  STORY.forEach(sc=>{const o=Q.seen[sc.id];h+='<button class="row chr'+(o?"":" lk")+'" data-ch="'+sc.id+'"'+(o?"":" disabled")+'>'+(o?'<img src="'+styImg(sc.img)+'" alt="">':'<span class="chq">🔒</span>')+'<span><b>'+(sc.id===10?"Эпилог":"Глава "+sc.id)+'</b><small>'+(o?sc.t:"Ещё впереди")+'</small></span></button>'});
- if(Q.end){const v=SEND[Q.end];h+='<p class="shhint">Твой выбор на этом круге: <b>'+v.ic+" "+v.n+'</b> — '+v.b+'</p>'}
+ if(Q.end){const v=SEND[Q.end];h+='<p class="shhint">Твой выбор в финале: <b>'+v.ic+" "+v.n+'</b> — '+v.b+'</p>'}
  modal(h,"Закрыть");navSet&&navSet(1);document.querySelectorAll("#card [data-ch]").forEach(b=>b.onclick=()=>styPlay(+b.dataset.ch,true))}
 {const _sp=showProgress;showProgress=function(){const r=_sp.apply(this,arguments);const c=$("card");if(c&&!$("pgSt")){const b=document.createElement("button");b.className="row";b.id="pgSt";b.textContent="📜 Летопись · "+Object.keys(styS().seen).length+"/"+STORY.length;b.onclick=showChron;const ref=$("pgS");ref?ref.before(b):c.appendChild(b)}return r}}
 /* бонусы финала */
