@@ -1411,7 +1411,7 @@ const ACH=[
 {id:"allauto",lv:2,r:2,n:"Всё само",d:"Купи все 10 автоматов",t:()=>A.every((x,i)=>s.a[i])},
 {id:"meteor",lv:2,r:2,n:"Охотник за метеоритами",d:"Извлеки осколок метеорита",t:()=>s.sh>=1},
 {id:"mayor1",lv:2,r:2,n:"Первый строитель",d:"Купи любую постройку в городе",t:()=>Object.values(s.b).some(x=>x>0)},
-{id:"mm",lv:3,r:3,n:"Полная казна",d:"Накопи 999 999 монет",t:()=>s.c>=SLCAP},
+{id:"mm",lv:3,r:3,n:"Полная казна",d:"Накопи 1 000 000 монет",t:()=>s.c>=1e6},
 {id:"luck1k",lv:3,r:3,n:"Король удачи",d:"Сделай 1000 удачных тапов",t:()=>s.cr>=1000},
 {id:"tap25k",lv:3,r:3,n:"Несгибаемый",d:"Сделай 25 000 тапов",t:()=>s.n>=25000},
 {id:"arsenal",lv:3,r:3,n:"Арсенал",d:"Купи все 16 инструментов",t:()=>s.t>=15},
@@ -4025,6 +4025,8 @@ setTimeout(()=>{styTick();setInterval(styTick,1500)},1200);
 /* сцены при первом входе в походы и к боссам */
 {const _se=showExp;showExp=function(){const r=_se.apply(this,arguments);if(!styS().seen[6]&&(s.ex||0)>=1)setTimeout(()=>styPlay(6),150);return r}}
 {const _sb=showBoss;showBoss=function(){const r=_sb.apply(this,arguments);if(!styS().seen[7])setTimeout(()=>styPlay(7),150);return r}}
+/* главы идут строго по порядку: если пропущена более ранняя глава, сначала показывается она */
+{const _spO=styPlay;styPlay=function(id,replay){if(!replay&&typeof id==="number"&&id>=2&&id<=9){const Q=styS();for(let j=1;j<id;j++)if(!Q.seen[j]){id=j;break}}return _spO.call(this,id,replay)}}
 /* Летопись */
 function showChron(){const Q=styS();let h='<div class="xhd"><span>ЛЕТОПИСЬ</span></div><p class="shhint">Все главы истории, которые ты уже прошёл. Нажми, чтобы перечитать.</p>';
  STORY.forEach(sc=>{const o=Q.seen[sc.id];h+='<button class="row chr'+(o?"":" lk")+'" data-ch="'+sc.id+'"'+(o?"":" disabled")+'>'+(o?'<img src="'+styImg(sc.img)+'" alt="">':'<span class="chq">🔒</span>')+'<span><b>'+(sc.id===10?"Эпилог":"Глава "+sc.id)+'</b><small>'+(o?sc.t:"Ещё впереди")+'</small></span></button>'});
