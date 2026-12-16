@@ -1362,6 +1362,16 @@ const L=[
 {n:"Далёкая планета",m:8,c:500000,v:{s1:"#2f6b6b",s2:"#f0c070",t1:"#3f8a6a",t2:"#5aa585",g:"#b88a4a",k1:"#ecd4a0",k2:"#bf9c6c",k3:"#7a6440"}},
 {n:"Магматические недра",m:16,c:4000000,v:{s1:"#5a1a12",s2:"#e0642a",t1:"#3a1a14",t2:"#5a2a1e",g:"#4a2218",k1:"#d9a890",k2:"#a8644a",k3:"#5a2a1e"}},
 {n:"Звёздное ядро",m:32,c:30000000,v:{s1:"#1a1a48",s2:"#6a4ab8",t1:"#2a2a6a",t2:"#4a4a98",g:"#2a2a58",k1:"#b8c4f0",k2:"#7a88c8",k3:"#3a4488"}}];
+/* Экономика без миллионов: сжатие цен и дохода второй половины игры + потолок казны */
+var SLCAP=999999,SLPMAX=950000,SLK=.536;
+function SLR(v){const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.round(v/p)*p}
+function SLC(c,a){a=a||2000;if(c<=a)return Math.round(c);return Math.min(SLPMAX,SLR(a*Math.pow(c/a,SLK)))}
+function SLY(y,a){return y<=a?y:SLR(a*Math.pow(y/a,SLK))}
+T.forEach(x=>{x.y=SLY(x.y,50);x.c=SLC(x.c)});
+A.forEach(x=>{x.c0=x.c;x.r=SLY(x.r,40);x.c=SLC(x.c)});
+L.forEach(x=>{x.m=Math.round(Math.pow(x.m,SLK)*2)/2;x.c=SLC(x.c)});
+var slFull=0;function slCap(){try{if(s.c>SLCAP){s.c=SLCAP;if(!slFull){slFull=1;toast("💰 Казна полна: максимум 999 999 монет")}}else if(s.c<SLCAP*.9)slFull=0}catch(e){}}
+setInterval(slCap,250);
 const STV=[0,1,2,3,4,5],SCV=[-1,-1,-1,-1,-1,-1],STF=["","","","","",""],FXC=["#fff2a0","#ffb060","#ffd9a8","#9ff0d0","#ffa060","#ffd770"];
 const pick=t=>'<svg class="ico" viewBox="0 0 32 32"><path d="M7 27L21 12" stroke="#8a5a2b" stroke-width="3.2" stroke-linecap="round"/><path d="M5 13Q15 3 28 11Q16 8 5 13Z" fill="'+(t?"#9b5de5":"#fff")+'" stroke="#3b2a1a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const drill=t=>{const F=t==2?"#fff7dc":"#efe3ff",S=t==2?"#f2b705":"#7b3fe4";return '<svg class="ico" viewBox="0 0 32 32"><polygon points="16,3 23,17 9,17" fill="'+(t==2?F:"#9b5de5")+'" stroke="#f2b705" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="17" width="10" height="11" rx="2" fill="'+F+'" stroke="#f2b705" stroke-width="2"/><path d="M12 21h8M12 25h8" stroke="'+S+'" stroke-width="1.8"/></svg>'};
@@ -1395,14 +1405,14 @@ const ACH=[
 {id:"loc",n:"Путешественник",d:"Открой новое место",t:()=>s.l>=1},
 {id:"luck",n:"Везунчик",d:"Сделай 10 удачных тапов",t:()=>s.cr>=10},
 {id:"tired",n:"Рука устала",d:"Потрать все тапы",t:()=>s.e<1},
-{id:"c1m",lv:2,r:2,n:"Миллионер",d:"Накопи 1 000 000 монет",t:()=>s.c>=1e6},
+{id:"c1m",lv:2,r:2,n:"Крупный капитал",d:"Накопи 250 000 монет",t:()=>s.c>=25e4},
 {id:"luck200",lv:2,r:2,n:"Любимец удачи",d:"Сделай 200 удачных тапов",t:()=>s.cr>=200},
 {id:"tap10k",lv:2,r:2,n:"Железные пальцы",d:"Сделай 10 000 тапов",t:()=>s.n>=10000},
 {id:"tune",lv:2,r:2,n:"Тюнинг-мастер",d:"Улучши автоматы 8 раз",t:()=>s.au.reduce((a,x)=>a+(x||0),0)>=8},
 {id:"allauto",lv:2,r:2,n:"Всё само",d:"Купи все 10 автоматов",t:()=>A.every((x,i)=>s.a[i])},
 {id:"meteor",lv:2,r:2,n:"Охотник за метеоритами",d:"Извлеки осколок метеорита",t:()=>s.sh>=1},
 {id:"mayor1",lv:2,r:2,n:"Первый строитель",d:"Купи любую постройку в городе",t:()=>Object.values(s.b).some(x=>x>0)},
-{id:"mm",lv:3,r:3,n:"Мультимиллионер",d:"Накопи 10 000 000 монет",t:()=>s.c>=1e7},
+{id:"mm",lv:3,r:3,n:"Полная казна",d:"Накопи 999 999 монет",t:()=>s.c>=SLCAP},
 {id:"luck1k",lv:3,r:3,n:"Король удачи",d:"Сделай 1000 удачных тапов",t:()=>s.cr>=1000},
 {id:"tap25k",lv:3,r:3,n:"Несгибаемый",d:"Сделай 25 000 тапов",t:()=>s.n>=25000},
 {id:"arsenal",lv:3,r:3,n:"Арсенал",d:"Купи все 16 инструментов",t:()=>s.t>=15},
@@ -1444,7 +1454,7 @@ if(tabSel==0){let hMax='';
 A.forEach((x,i)=>{const u=s.au[i]||0,rt='+'+f(x.r*(1+.3*u)*M()*cm())+' в секунду';
 if(!s.a[i]&&x.g>s.l){h+=ucard(aico(i,0),x.n,'откроется: '+L[x.g].n,'Ур. 0',[0,'🔒'],'<div class="buy lock">🔒</div>',' dim');return}
 if(!s.a[i]){h+=ucard(aico(i,0),x.n,rt,'Ур. 0',[0,'0%'],bb(dc(x.c),'a'+i));return}
-const uc=dc(Math.round(x.c*Math.pow(2.5,u+1)));
+const uc=dc(SLC(x.c0*Math.pow(2.5,u+1)));
 if(u>=4)hMax+=ucard(aico(i,1),x.n,rt,'Ур. '+(u+1),[100,'МАКС'],'<div class="buy max">МАКС</div>');
 else if(u>=s.l+1)h+=ucard(aico(i,1),x.n,rt+' · улучшение на новой локации','Ур. '+(u+1),[0,'🔒'],'<div class="buy lock">🔒</div>');
 else h+=ucard(aico(i,1),x.n,rt+' · улучшить +30%','Ур. '+(u+1),[0,'0%'],bb(uc,'u'+i))});
@@ -1458,7 +1468,7 @@ else h+=ucard(tool(i),T[i].n,'+'+f(ty(i))+' за тап','Ур. '+(i+1),[0,''],'
 if(s.t>=T.length-1)h+='<div class="bon" style="color:#f6dcae">Лучший инструмент куплен</div>'}
 h+='</div>';
 $("panel").innerHTML=h;const nw=document.getElementById("plist");if(nw)nw.scrollTop=sc;theme();upd()}
-function upd(){document.querySelectorAll("[data-cost]").forEach(b=>{const c=+b.dataset.cost;b.disabled=s.c<c;const u=b.closest(".uc");if(u&&c>0){const p=Math.min(100,Math.floor(s.c/c*100)),i=u.querySelector(".pb i"),e=u.querySelector(".pt");if(i)i.style.width=p+"%";if(e)e.textContent=p+"%"}})}
+function upd(){slCap();document.querySelectorAll("[data-cost]").forEach(b=>{const c=+b.dataset.cost;b.disabled=s.c<c;const u=b.closest(".uc");if(u&&c>0){const p=Math.min(100,Math.floor(s.c/c*100)),i=u.querySelector(".pb i"),e=u.querySelector(".pt");if(i)i.style.width=p+"%";if(e)e.textContent=p+"%"}})}
 function navSet(n){document.querySelectorAll(".nv").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showProgress(){const un=s.city||(s.ex||0)>0;modal('<h3>Прогресс</h3><button class="row" id="pgS">📊 Статистика</button><button class="row" id="pgA">🏆 Ачивки</button><button class="row" id="pgC">🎁 Награды и задания</button><button class="row" id="pgK"'+(un?'':' style="opacity:.6"')+'>🌳 Умения'+(un?'':' 🔒')+'</button><button class="row" id="pgMap">⛰️ Карта камней · '+(s.l+1)+'/'+L.length+'</button><button class="row" id="pgR">🏺 Артефакты · '+ART.filter(a=>s.art[a.id]).length+'/'+ART.length+'</button>','Закрыть');$("pgR").onclick=showArt;$("pgMap").onclick=showStones;
 $("pgS").onclick=showStats;$("pgA").onclick=showAch;$("pgC").onclick=showCal;$("pgK").onclick=()=>{if(un)showSkills();else toast("🔒 Умения откроются вместе с городом или после первого осколка")}}
@@ -1575,7 +1585,7 @@ const cnt=(k,v)=>{s.tk.c[k]=(s.tk.c[k]||0)+v};
 const calRew=d=>d==7?{dia:3,rf:1,mile:"⚡"}:d==14?{dia:5,sh:1,mile:"☄️"}:d==21?{dia:7,sh:1,mile:"☄️"}:d==30?{dia:12,sh:2,mile:"👑"}:d%2?{coin:1}:{dia:d<15?1:2};
 const coinAmt=d=>Math.floor(Math.max(auto()*120,T[s.t].y*M()*cm()*40,300*M())*(1+d/10));
 const descR=d=>{const r=calRew(d),p=[];if(r.coin)p.push("≈"+f(coinAmt(d))+" монет");if(r.dia)p.push(r.dia+" 💎");if(r.sh)p.push(r.sh+" ☄️");if(r.rf)p.push("тапы восстановлены + доход ×5 на 30 с");return p.join(" + ")};
-const TP=[{id:"taps",m:"taps",t:()=>150,n:t=>"Сделай "+t+" тапов"},{id:"crit",m:"crit",t:()=>10,n:t=>"Сделай "+t+" удачных тапов"},{id:"met",m:"met",t:()=>1,n:t=>"Поймай "+t+" падающий метеорит"},{id:"buy",m:"buy",t:()=>3,n:t=>"Купи "+t+" улучшения"},{id:"spend",m:"spend",t:()=>[1500,8000,40000,250000,1500000,8000000][s.l],n:t=>"Потрать "+f(t)+" монет"}];
+const TP=[{id:"taps",m:"taps",t:()=>150,n:t=>"Сделай "+t+" тапов"},{id:"crit",m:"crit",t:()=>10,n:t=>"Сделай "+t+" удачных тапов"},{id:"met",m:"met",t:()=>1,n:t=>"Поймай "+t+" падающий метеорит"},{id:"buy",m:"buy",t:()=>3,n:t=>"Купи "+t+" улучшения"},{id:"spend",m:"spend",t:()=>SLC([1500,8000,40000,250000,1500000,8000000][s.l]),n:t=>"Потрать "+f(t)+" монет"}];
 function newTasks(){const pool=TP.slice(),pick3=[];while(pick3.length<3)pick3.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);s.tk={day:today(),c:{},l:pick3.map(x=>({id:x.id,t:x.t(),d:0})),b:0}}
 function chkDay(){if(s.tk.day!==today())newTasks()}
 const tkOk=k=>(s.tk.c[TP.find(z=>z.id===k.id).m]||0)>=k.t;
@@ -1822,7 +1832,7 @@ if(!Array.isArray(s.mn))s.mn=[];if(s.mnN==null)s.mnN=0;
 const XS=()=>Math.min(3,1+(s.b.camp||0));
 let xSel=Math.min(s.xr,5),xDur=0,xTab="map",xSlot=0,xPick=null;
 const xBase=()=>Math.max(auto(),T[s.t].y*M()*cm()*.5,1);
-function xCost(r,d){return Math.max(50,Math.round(xBase()*60*XD[d].k*(1+r*.25)))}
+function xCost(r,d){return Math.min(SLPMAX,Math.max(50,Math.round(xBase()*60*XD[d].k*(1+r*.25))))}
 function xGain0(r,d){return Math.round(xCost(r,d)*XD[d].r*(1+r*.08))}
 function xDia(r,d){return[0,1,2,4][d]+Math.floor(r/2)*[0,1,1,2][d]+(r>=1?1:0)*(d>0?1:0)}
 function xSh(r,d){return r<2?0:[0,1,1,2][d]+(r>=4?[0,0,1,1][d]:0)}
@@ -1836,8 +1846,8 @@ const MNAMES=["Грок","Мила","Борька","Тихон","Зоя","Куз
 const mEff=(r,lv)=>r==="dig"?.15+.03*(lv-1):r==="scout"?.06+.012*(lv-1):r==="carry"?.2+.04*(lv-1):.06+.012*(lv-1);
 const mEffTxt=m=>{const v=Math.round(mEff(m.r,m.lv)*100);return m.r==="dig"?"+"+v+"% монет":m.r==="scout"?"−"+v+"% времени":m.r==="carry"?"+"+v+"% алмазов и осколков":"+"+v+"% к шансу бонуса"};
 const mNeed=lv=>Math.round(60*Math.pow(lv,1.35));
-const mUpCost=m=>Math.max(200,Math.round(xBase()*60*(4+4*m.lv)));
-const mHireCost=()=>Math.round(Math.max(300,xBase()*60*8)*Math.pow(1.6,s.mn.length));
+const mUpCost=m=>Math.min(SLPMAX,Math.max(200,Math.round(xBase()*60*(4+4*m.lv))));
+const mHireCost=()=>Math.min(SLPMAX,Math.round(Math.max(300,xBase()*60*8)*Math.pow(1.6,s.mn.length)));
 const mBusy=id=>s.xq.some(x=>x&&x.m&&x.m.includes(id));
 const mById=id=>s.mn.find(m=>m.id===id);
 function xMods(ids){const o={g:0,t:0,dd:0,b:0};(ids||[]).map(mById).filter(Boolean).forEach(m=>{const e=mEff(m.r,m.lv);if(m.r==="dig")o.g+=e;else if(m.r==="scout")o.t+=e;else if(m.r==="carry")o.dd+=e;else o.b+=e});o.t=Math.min(.5,o.t);return o}
@@ -1997,10 +2007,10 @@ if(!Array.isArray(s.gpt))s.gpt=[0,0,0,0,0,0];
 const gLvM=it=>1+.15*((it.lv||1)-1);
 const PARTS=[2,5,12,22];
 const fPartsGain=(r,d)=>PARTS[d]+r;
-const fUpCost=it=>({sh:Math.ceil((it.lv||1)*(it.q+1)*.7*(1-artB("forge"))),c:Math.round(xCost(it.r,0)*.35*(it.lv||1)*(1+it.q*.5)*(1-artB("forge")))});
+const fUpCost=it=>({sh:Math.ceil((it.lv||1)*(it.q+1)*.7*(1-artB("forge"))),c:Math.min(SLPMAX,Math.round(xCost(it.r,0)*.35*(it.lv||1)*(1+it.q*.5)*(1-artB("forge"))))});
 const fMelt=it=>({p:[2,5,12,30][it.q]+((it.lv||1)-1)*2,sh:Math.floor(((it.lv||1)-1)/2)});
 const FQ=[null,{p:10,sh:0,k:.5},{p:30,sh:3,k:1},{p:80,sh:10,k:2}];
-const fCraftCost=(r,q)=>({p:FQ[q].p,sh:Math.ceil(FQ[q].sh*(1-artB("forge"))),c:Math.round(xCost(r,1)*FQ[q].k*(1-artB("forge")))});
+const fCraftCost=(r,q)=>({p:FQ[q].p,sh:Math.ceil(FQ[q].sh*(1-artB("forge"))),c:Math.min(SLPMAX,Math.round(xCost(r,1)*FQ[q].k*(1-artB("forge"))))});
 let fTab="up",fSel=null,fR=0,fS="w",fQ=1;
 function fCanPay(c){return(c.p==null||s.gpt[fR]>=c.p)&&(!c.sh||s.sh>=c.sh)&&(!c.c||s.c>=c.c)}
 const fCostTxt=(c,r)=>[c.p!=null?"🔩 "+c.p+(r!=null?" "+GEL[r].ic:""):"",c.sh?SHI+" "+c.sh:"",c.c?COINI+" "+fs(c.c):""].filter(Boolean).join(" · ");
