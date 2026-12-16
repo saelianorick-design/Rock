@@ -1267,6 +1267,8 @@ html.noanim .sln,html.noanim .sty{animation:none}
 .buy.capx small{font-size:.62rem;opacity:.85}
 
 .bkfund{margin-top:8px}
+.lochint{display:block;margin-top:3px;font-size:.72rem;font-weight:700;line-height:1.2}
+.lochint[data-k="bad"]{color:#c0392b}.lochint[data-k="mid"]{color:#a0601a}.lochint[data-k="ok"]{color:#2e7d32}
 </style>
 </head>
 <body>
@@ -1485,9 +1487,11 @@ else h+=ucard(tool(i),T[i].n,'+'+f(ty(i))+' за тап','Ур. '+(i+1),[0,''],'
 if(s.t>=T.length-1)h+='<div class="bon" style="color:#f6dcae">Лучший инструмент куплен</div>'}
 h+='</div>';
 $("panel").innerHTML=h;const nw=document.getElementById("plist");if(nw)nw.scrollTop=sc;theme();upd()}
-function upd(){try{slCap()}catch(e){}document.querySelectorAll("[data-cost]").forEach(b=>{const c=+b.dataset.cost;b.disabled=s.c<c;const u=b.closest(".uc");if(u&&c>0){const p=Math.min(100,Math.floor(s.c/c*100)),i=u.querySelector(".pb i"),e=u.querySelector(".pt");if(i)i.style.width=p+"%";if(e)e.textContent=p+"%"}});plSort()}
+function upd(){try{slCap()}catch(e){}document.querySelectorAll("[data-cost]").forEach(b=>{const c=+b.dataset.cost;b.disabled=s.c<c;const u=b.closest(".uc");if(u&&c>0){const p=Math.min(100,Math.floor(s.c/c*100)),i=u.querySelector(".pb i"),e=u.querySelector(".pt");if(i)i.style.width=p+"%";if(e)e.textContent=p+"%"}});plSort();try{locHint()}catch(e){}}
 /* то, что можно купить или улучшить прямо сейчас, поднимается наверх списка */
-function plSort(){const P=document.getElementById("plist");if(!P)return;const cs=[...P.children].filter(e=>e.classList.contains("uc"));if(cs.length<2)return;cs.forEach((e,i)=>{if(e.dataset.o==null)e.dataset.o=i});const rk=e=>{const b=e.querySelector("button.buy[data-cost]");return b&&!b.disabled?0:1};const w=cs.slice().sort((a,b)=>rk(a)-rk(b)||a.dataset.o-b.dataset.o);if(w.every((e,i)=>e===cs[i]))return;const an=cs[cs.length-1].nextSibling;w.forEach(e=>P.insertBefore(e,an))}
+function plSort(){const P=document.getElementById("plist");if(!P)return;const cs=[...P.children].filter(e=>e.classList.contains("uc"));if(cs.length<2)return;cs.forEach((e,i)=>{if(e.dataset.o==null)e.dataset.o=i});const rk=e=>{if(e.querySelector('[data-do="loc"],[data-do="shard"]'))return -1;const b=e.querySelector("button.buy[data-cost]");return b&&!b.disabled?0:1};const w=cs.slice().sort((a,b)=>rk(a)-rk(b)||a.dataset.o-b.dataset.o);if(w.every((e,i)=>e===cs[i]))return;const an=cs[cs.length-1].nextSibling;w.forEach(e=>P.insertBefore(e,an))}
+/* следующий камень всегда сверху + подсказка, чего не хватает */
+function locHint(){const b=document.querySelector('#plist [data-do="loc"]');if(!b)return;const u=b.closest(".uc"),m=u&&u.querySelector(".ucm");if(!m)return;let h=m.querySelector(".lochint");if(!h){h=document.createElement("small");h.className="lochint";m.appendChild(h)}const c=+b.dataset.cost,C=(()=>{try{const v=coinCap();return v>0?v:Infinity}catch(e){return Infinity}})();let x,cl;if(c>C){x="🏦 Нет места в казне: улучшите банк до "+(typeof capLvFor==="function"?capLvFor(c):"")+" ур. в городе";cl="bad"}else if(s.c<c){x="Не хватает "+f(c-s.c)+" монет";cl="mid"}else{x="✅ Можно открыть!";cl="ok"}if(h.textContent!==x)h.textContent=x;h.dataset.k=cl}
 function navSet(n){document.querySelectorAll(".nv").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showProgress(){const un=s.city||(s.ex||0)>0;modal('<h3>Прогресс</h3><button class="row" id="pgS">📊 Статистика</button><button class="row" id="pgA">🏆 Ачивки</button><button class="row" id="pgC">🎁 Награды и задания</button><button class="row" id="pgK"'+(un?'':' style="opacity:.6"')+'>🌳 Умения'+(un?'':' 🔒')+'</button><button class="row" id="pgMap">⛰️ Карта камней · '+(s.l+1)+'/'+L.length+'</button><button class="row" id="pgR">🏺 Артефакты · '+ART.filter(a=>s.art[a.id]).length+'/'+ART.length+'</button>','Закрыть');$("pgR").onclick=showArt;$("pgMap").onclick=showStones;
 $("pgS").onclick=showStats;$("pgA").onclick=showAch;$("pgC").onclick=showCal;$("pgK").onclick=()=>{if(un)showSkills();else toast("🔒 Умения откроются вместе с городом или после первого осколка")}}
