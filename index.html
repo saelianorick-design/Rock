@@ -1266,7 +1266,7 @@ html.noanim .sln,html.noanim .sty{animation:none}
 .buy.capx{font-size:.66rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#8a7a6a,#6a5a4a)!important;color:#fff3dc!important}
 .buy.capx small{font-size:.62rem;opacity:.85}
 
-.bkf{margin-top:8px}
+.bkfund{margin-top:8px}
 </style>
 </head>
 <body>
@@ -4128,17 +4128,19 @@ if(s.bk)s.bk.v=0;
 EF.bank=l=>"казна до "+f(BKCAP[l])+(l?" · вклад до "+BKMAX[l]+" 💎 под "+Math.round(BKRATE[l]*100)+"% на сутки":"");
 {const a=ACH&&ACH.find&&ACH.find(x=>x.id==="mm");if(a){a.d="Накопи 1 000 000 монет (нужен банк 5 ур.)";a.t=()=>s.c>=1e6}}
 function bkdLeft(){return s.bkd?Math.max(0,s.bkd.t1-Date.now()):0}
-function bkdHtml(){const l=s.b.bank||0;if(!l)return"";const cap=coinCap();let h='<div class="bkv"><div class="bkvh"><b>💰 Казна</b><span>'+f(Math.min(s.c,cap))+' / '+f(cap)+'</span></div><div class="xpb"><i style="width:'+Math.min(100,s.c/cap*100)+'%"></i><span>'+Math.round(Math.min(100,s.c/cap*100))+'%</span></div></div>';
+function bkdHtml(){const l=s.b.bank||0;if(!l)return bkFund();const cap=coinCap();let h='<div class="bkv"><div class="bkvh"><b>💰 Казна</b><span>'+f(Math.min(s.c,cap))+' / '+f(cap)+'</span></div><div class="xpb"><i style="width:'+Math.min(100,s.c/cap*100)+'%"></i><span>'+Math.round(Math.min(100,s.c/cap*100))+'%</span></div></div>'+bkFund();
  h+='<div class="bkv bkd"><div class="bkvh"><b>📈 Вклад</b><span>'+Math.round(BKRATE[l]*100)+'% за сутки · до '+BKMAX[l]+' 💎</span></div>';
  if(s.bkd){const d=s.bkd,left=bkdLeft(),gain=Math.max(1,Math.round(d.a*d.r));
   if(left<=0)h+='<p class="cdp">Вклад созрел: <b>'+d.a+' 💎 + '+gain+' 💎</b></p><div class="bkb"><button class="xgo" id="bkcl">💎 Забрать '+(d.a+gain)+' 💎</button></div>';
   else h+='<p class="cdp">Вложено <b>'+d.a+' 💎</b> → через <b>'+xFmt(left)+'</b> получишь <b>'+(d.a+gain)+' 💎</b></p><div class="xpb"><i style="width:'+((1-left/BKTERM)*100)+'%"></i><span>'+Math.round((1-left/BKTERM)*100)+'%</span></div><div class="bkb"><button class="row" id="bkearly">Забрать досрочно — без процентов</button></div>'}
  else{const mx=Math.min(BKMAX[l],Math.floor(s.d));const opts=[5,10,20,50,100,200,400].filter(v=>v<=BKMAX[l]);
   h+='<p class="cdp">Положи алмазы на сутки — вернутся с процентами. Забрать раньше можно, но без прибыли.</p><div class="bkdo">'+opts.map(v=>'<button class="'+(v<=mx?"xgo":"row")+'" data-dep="'+v+'"'+(v<=mx?"":" disabled")+'>'+v+' 💎<small>+'+Math.max(1,Math.round(v*BKRATE[l]))+'</small></button>').join("")+'</div>'}
- h+='</div>';const cf=s.cf||0,CFG=1e11;h+='<div class="bkv bkf"><div class="bkvh"><b>🏗️ Фонд развития города</b><span>'+f(cf)+' / '+f(CFG)+'</span></div><div class="xpb"><i style="width:'+Math.max(cf>0?1:0,Math.min(100,cf/CFG*100))+'%"></i><span>'+(cf/CFG*100<0.01&&cf>0?'<0,01':(cf/CFG*100).toFixed(2))+'%</span></div><p class="cdp">Сюда уходят монеты, которые остались в казне при извлечении осколка. Когда фонд наберётся, город получит большие обновления.</p></div>';return h}
+ h+='</div>';return h}
+/* фонд развития города: сюда уходят монеты, оставшиеся при извлечении осколка */
+function bkFund(){const cf=Math.floor(s.cf||0),CFG=1e11,pc=cf/CFG*100;return '<div class="bkv bkfund"><div class="bkvh"><b>🏗️ Фонд развития города</b></div><p class="cdp">Собрано <b>'+f(cf)+'</b> из <b>'+f(CFG)+'</b> монет</p><div class="xpb"><i style="width:'+Math.max(cf>0?1:0,Math.min(100,pc))+'%"></i><span>'+(pc<0.01&&cf>0?'<0,01':pc.toFixed(2))+'%</span></div><p class="cdp">Сюда уходят монеты, которые остались в казне при извлечении осколка. Когда фонд наберётся, город получит большие обновления.</p></div>'}
 function bkDep(v){const l=s.b.bank||0;if(!l||s.bkd||v>BKMAX[l]||s.d<v)return;s.d-=v;s.bkd={a:v,r:BKRATE[l],t0:Date.now(),t1:Date.now()+BKTERM};save();snd(S.buy);toast("📈 Вклад открыт: "+v+" 💎 на сутки");showCity(true)}
 function bkClaim(early){const d=s.bkd;if(!d)return;const done=bkdLeft()<=0;if(!done&&!early)return;const g=done?d.a+Math.max(1,Math.round(d.a*d.r)):d.a;s.d+=g;s.st.de=(s.st.de||0)+(done?g-d.a:0);s.bkd=null;save();snd(S.met);toast(done?"💎 Вклад закрыт: +"+g+" 💎":"Вклад закрыт досрочно: вернулось "+g+" 💎");showCity(true)}
-{const _cdB=cityDet;cityDet=function(){let r=_cdB.apply(this,arguments);if(cSel==="bank"&&(s.b.bank||0)>0){r=r.replace('<p class="cdp">',bkdHtml()+'<p class="cdp">')}return r}}
+{const _cdB=cityDet;cityDet=function(){let r=_cdB.apply(this,arguments);if(cSel==="bank"){r=r.replace('<p class="cdp">',bkdHtml()+'<p class="cdp">')}return r}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dep],#bkcl,#bkearly");if(!t||t.disabled)return;e.stopPropagation();if(t.dataset.dep)bkDep(+t.dataset.dep);else if(t.id==="bkcl")bkClaim(false);else bkClaim(true)},true);
 /* значок на карте и напоминание, когда вклад созрел */
 setTimeout(()=>{if(s.bkd&&bkdLeft()<=0)toast("📈 Вклад в банке созрел — забери алмазы в городе!")},4000);
