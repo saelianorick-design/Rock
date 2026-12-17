@@ -4294,5 +4294,23 @@ function place(){var el=null;try{if(s.tut<TUT.length&&!$("tip").hidden){var T0=T
 var _t=tutShow;tutShow=function(){_t.apply(this,arguments);place()};
 setInterval(place,250);addEventListener("resize",place);place()}catch(e){}})();
 </script>
+<script>/* свёрнутая панель: камень остаётся на месте (высота сцены как при развёрнутой панели) */
+(function(){try{if(typeof ptogUI!=="function")return;
+function keep(){var P=$("panel"),st=$("stage");if(!P||!st)return;
+ if(s.pcol){st.style.flex="";P.style.marginTop="";P.classList.remove("col");var h=st.getBoundingClientRect().height;P.classList.add("col");
+  if(h>0){st.style.flex="0 0 "+h+"px";P.style.marginTop="auto"}}
+ else{st.style.flex="";P.style.marginTop=""}}
+var _p=ptogUI;ptogUI=function(){_p.apply(this,arguments);keep()};
+addEventListener("resize",function(){setTimeout(keep,60)});keep();
+/* фон: если картинка не доходит до панели — увеличиваем её вокруг камня, чтобы не было пустой полосы */
+if(typeof layoutBg==="function"){var _lb=layoutBg;layoutBg=function(){_lb.apply(this,arguments);try{var box=$("bgimg"),img=box&&box.firstChild,q=BGS[VL()];if(!img||!q||box.style.display==="none")return;
+ var im=VL()===0?document.getElementById("stimg"):document.querySelector('.st.on image'),r=im&&im.getBoundingClientRect();if(!r||!r.width)return;
+ var pt=$("panel"),pb=pt?pt.getBoundingClientRect().top+20:innerHeight,sc=bgT.sc,ax=r.left+r.width/2,ay=r.bottom;
+ if(bgT.top+BG.h*sc>=pb&&bgT.top<=0)return;
+ sc=Math.max(sc,(pb-ay)/(BG.h-q.by),ay/q.by);var left=Math.min(0,Math.max(innerWidth-BG.w*sc,ax-q.bx*sc)),top=ay-q.by*sc;
+ img.style.width=BG.w*sc+"px";img.style.left=left+"px";img.style.top=top+"px";bgT={left:left,top:top,sc:sc}}catch(e){}};
+ var _k=keep;keep=function(){_k();try{layoutBg()}catch(e){}};setTimeout(function(){try{layoutBg()}catch(e){}},300)}
+}catch(e){}})();
+</script>
 </body>
 </html>
