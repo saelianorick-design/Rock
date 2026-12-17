@@ -3323,10 +3323,10 @@ petsUI();save();
 var PKB={iron:{t:"+{v}% монет за тап",v:l=>10+5*(l-1),u:[5,8,12,16]},gold:{t:"удачный тап ×4 и +{v}% шанс",v:l=>2+(l-1),u:[8,12,16,22]},crys:{t:"💎 {v}% шанс алмаза за тап",v:l=>2+.5*(l-1),u:[10,15,20,30]},fire:{t:"камень раскалывается на {v} тапов быстрее",v:l=>[3,5,6,8,10][l-1],u:[12,18,25,35]},star:{t:"☄️ {v}% шанс осколка за тап",v:l=>.5+.125*(l-1),u:[15,25,35,50]}};
 function pkLv(id){if(!s.shp)return 0;if(!s.shp.own||!s.shp.own["pk_"+id])return 0;if(!s.shp.pkl)s.shp.pkl={};return s.shp.pkl[id]||1}
 function pkOn(id){return s.shp&&s.shp.pk===id?pkLv(id):0}
-function pkCoin(){const l=pkOn("iron");return l?1+PKB.iron.v(l)/100:1}
-function pkCrit(){const l=pkOn("gold");return l?PKB.gold.v(l)/100:0}
+function pkCoin(){const l=pkOn("iron");return l&&PKB?1+PKB.iron.v(l)/100:1}
+function pkCrit(){const l=pkOn("gold");return l&&PKB?PKB.gold.v(l)/100:0}
 function pkCM(){return pkOn("gold")?4:3}
-function pkFire(){const l=pkOn("fire");return l?PKB.fire.v(l):0}
+function pkFire(){const l=pkOn("fire");return l&&PKB?PKB.fire.v(l):0}
 function ckNeed(){return s.fest?20:Math.max(10,CKN-pkFire())}
 function pkTxt(id,l){const B=PKB[id];return B.t.replace("{v}",String(B.v(l)).replace(".",","))}
 function pkRoll(x,y){let ic="";const c=pkOn("crys"),st=pkOn("star");
