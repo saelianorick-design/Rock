@@ -3584,6 +3584,7 @@ function gOpen(){const g=gCur();if(!g){toast("Гость уже уехал");ret
  let h='<div class="gwin"><div class="gpor"><img src="'+GIMG["p_"+g.k]+'" alt=""></div><h3>'+G.ic+' '+G.t+'</h3><p class="gsub">'+G.d+'</p><div class="gtime">⏳ Уедет через <b id="gtm">'+gLeft()+'</b></div><div class="gbody">';
  if(g.k==="king"){if(g.done)h+='<p class="gdone">👑 Король уже вручил тебе дар. Спасибо за службу!</p>';else h+='<div class="ggift">🎁 Королевский дар: <b>+3 💎</b></div><button class="gbtn gold" id="gk1">Принять дар</button><button class="gbtn ad" id="gk3">📺 Принять ×3 — <b>+9 💎</b></button>'}
  else if(g.k==="jest"){if(g.done)h+='<p class="gdone">'+(g.res||"🃏 Шут уже сыграл с тобой. Приходи на следующее представление!")+'</p>';
+  else if(g.tr&&!g.ok)h+='<p class="ghint">'+(g.res||"Не угадал…")+'</p><button class="gbtn ad" id="gj2">📺 Ещё попытка за рекламу (осталось '+(3-g.tr)+')</button><button class="gbtn" id="gj0">Хватит</button>';
   else h+='<p class="ghint">'+(g.res||"Под одним колпаком — мешок монет. Выбирай!")+'</p><div class="ghats">'+[0,1,2].map(i=>'<button class="ghat" data-h="'+i+'">🎩</button>').join("")+'</div>'}
  else if(g.k==="merc"){h+='<div class="goffs">'+g.of.map((oi,j)=>{const o=GMOFF[oi],v=o.v(),own=g.ob[j],can=o.c==="ad"?true:o.c==="coin"?s.c>=v:s.sh>=v;return '<div class="goff'+(own?" sold":"")+'"><span>'+(o.ic==="sh"?SHI+" ":"")+o.t+'</span>'+(own?'<em>✓ Получено</em>':'<button class="gbtn sm'+(o.c==="ad"?" ad":"")+(can?"":" no")+'" data-of="'+j+'">'+(o.c==="ad"?"📺 Смотреть":o.c==="coin"?COINI+" "+f(v):SHI+" "+v)+'</button>')+'</div>'}).join("")+'</div><p class="ghint gown">У тебя: '+COINI+' '+f(s.c)+' · '+SHI+' '+f(s.sh)+'</p>'}
  else if(g.k==="fort"){if(g.done)h+='<p class="gdone">'+(g.res||"🔮 Судьба уже открыта.")+'</p>'+(g.ad?'':'<button class="gbtn ad" id="gf2">📺 Вытянуть ещё одну карту</button>');
@@ -3593,12 +3594,13 @@ function gOpen(){const g=gCur();if(!g){toast("Гость уже уехал");ret
  const fin=(txt)=>{g.done=1;save();gUI();gCityMark();if(txt)celeb(G.ic,txt,"")};
  if(g.k==="king"){const a=$("gk1"),b=$("gk3");if(a)a.onclick=()=>{s.d+=3;s.st.de+=3;fin();snd(S.met);toast("👑 +3 💎");upd();gOpen()};
   if(b)b.onclick=()=>showRewardedAd(ok=>{if(!ok)return;s.d+=9;s.st.de+=9;fin();snd(S.met);toast("👑 +9 💎");upd();gOpen()})}
- if(g.k==="jest")document.querySelectorAll(".ghat").forEach(b=>b.onclick=()=>{const win=Math.random()<1/3+(g.tr?0:.12),hs=[...document.querySelectorAll(".ghat")];hs.forEach(x=>x.disabled=true);
+ if(g.k==="jest"){const a2=$("gj2"),a0=$("gj0");if(a2)a2.onclick=()=>showRewardedAd(ok=>{if(!ok)return;g.ok=1;g.res="Ещё раз! Где монеты? Попытка "+(g.tr+1)+" из 3";save();gOpen()});if(a0)a0.onclick=()=>{fin();gOpen()}}
+ if(g.k==="jest")document.querySelectorAll(".ghat").forEach(b=>b.onclick=()=>{g.ok=0;const win=Math.random()<1/3+(g.tr?0:.12),hs=[...document.querySelectorAll(".ghat")];hs.forEach(x=>x.disabled=true);
   const wi=win?+b.dataset.h:[0,1,2].filter(i=>i!==+b.dataset.h)[Math.floor(Math.random()*2)];hs.forEach((x,i)=>{x.textContent=i===wi?"💰":"💨";x.classList.add("op")});b.classList.add("pick");
   const c=win?whCoins():Math.round(whCoins()/5);s.c+=c;save();upd();snd(win?S.met:S.cup);
-  setTimeout(()=>{if(win||g.tr){g.res=(win?"🎉 Угадал! +":"Не угадал… утешительный приз: +")+f(c)+" монет";fin();gOpen()}
-   else{g.tr=1;g.res="Не угадал… утешительный приз: +"+f(c)+" монет";save();const p=document.querySelector(".gbody");p.insertAdjacentHTML("beforeend",'<button class="gbtn ad" id="gj2">📺 Ещё попытка</button><button class="gbtn" id="gj0">Хватит</button>');
-    $("gj2").onclick=()=>showRewardedAd(ok=>{if(!ok)return;g.res="Ещё раз! Где монеты?";save();gOpen()});$("gj0").onclick=()=>{fin();gOpen()}}},1100)});
+  setTimeout(()=>{if(win||(g.tr||0)>=2){g.res=(win?"🎉 Угадал! +":"Не угадал… утешительный приз: +")+f(c)+" монет";fin();gOpen()}
+   else{g.tr=(g.tr||0)+1;const left=3-g.tr;g.res="Не угадал… утешительный приз: +"+f(c)+" монет";save();const p=document.querySelector(".gbody");p.insertAdjacentHTML("beforeend",'<button class="gbtn ad" id="gj2">📺 Ещё попытка за рекламу (осталось '+left+')</button><button class="gbtn" id="gj0">Хватит</button>');
+    $("gj2").onclick=()=>showRewardedAd(ok=>{if(!ok)return;g.ok=1;g.res="Ещё раз! Где монеты? Попытка "+(g.tr+1)+" из 3";save();gOpen()});$("gj0").onclick=()=>{fin();gOpen()}}},1100)});
  if(g.k==="merc")document.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{const j=+b.dataset.of,o=GMOFF[g.of[j]],v=o.v();
   const give=()=>{if(o.k==="d5"){s.d+=5;s.st.de+=5}else if(o.k==="d12"){s.d+=10;s.st.de+=10}else if(o.k==="dyn2"){s.dyn=(s.dyn||0)+2;dynUI()}else if(o.k==="sh2"){s.sh+=2;if(s.st.she!=null)s.st.she+=2}else{MINFORCE=true;try{minRoll()}catch(e){}MINFORCE=false}
   g.ob[j]=1;if(g.ob.every(x=>x))g.done=1;save();upd();gUI();gCityMark();snd(S.met);toast("🧳 Получено: "+o.t);gOpen()};
