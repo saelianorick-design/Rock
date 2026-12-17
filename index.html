@@ -4312,5 +4312,9 @@ if(typeof layoutBg==="function"){var _lb=layoutBg;layoutBg=function(){_lb.apply(
  var _k=keep;keep=function(){_k();try{layoutBg()}catch(e){}};setTimeout(function(){try{layoutBg()}catch(e){}},300)}
 }catch(e){}})();
 </script>
+<script>/* мельница в таком же деревянном окне, как таверна */
+(function(){try{if(typeof showMill!=="function")return;var _m=showMill;showMill=function(){var r=_m.apply(this,arguments);try{var C=$("card"),w=$("fmwin");if(C&&w){C.classList.add("xwood","ccity","fmwood");if(!w.querySelector(".xhd"))w.insertAdjacentHTML("afterbegin",'<div class="xhd"><span>МЕЛЬНИЦА</span></div>')}}catch(e){}return r};
+var st=document.createElement("style");st.textContent='.fmwood .fmhd h3{color:#ffe3a8}.fmwood .fmhd small{color:#f3e2bf;opacity:.9}.fmwood .fmres span{background:#fffaf0;color:#4a2a10}.fmwood #fmwin>p,.fmwood #fmwin>small{color:#f3e2bf}.fmwood .fpl{color:#ffe3a8!important;border-color:rgba(243,226,191,.45)!important}.fmwood .fpl small{color:#f3e2bf!important}.fmwood .fpl.ok{color:#bff0a0!important}.fmwood .fmres span small{color:#6a4a2a}.fmwood .fmrec,.fmwood .fmrec *:not(button):not(.fmrb){color:#4a2a10}.fmwood .fmrec small{color:#6a4a2a}.fmwood .fmqc{color:#4a2a10}';document.head.appendChild(st)}catch(e){}})();
+</script>
 </body>
 </html>
