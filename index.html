@@ -3787,7 +3787,7 @@ function fmCapN(l){l=l||fmL();return FMCAP[Math.min(9,l-1)]}
 function fmQN(l){l=l||fmL();return 10+Math.round((l-1)*20/9)}
 var FMB={b:{n:"Хлеб",dur:60,need:{w:3},ic:"b"},p:{n:"Мясной пирог",dur:180,need:{b:2,m:1},ic:"p"}};
 var HNAMES=["Ярослав","Гордей","Ратибор","Мирон","Добромир","Велимир","Остап","Тихон","Богдан","Святогор","Елисей","Всеволод"];
-var HUNT=[{m:15,meat:1,risk:.05,l:"15 минут"},{m:60,meat:2,risk:.10,l:"1 час"}];
+var HUNT=[{m:15,meat:1,risk:.20,l:"15 минут"},{m:30,meat:2,risk:.40,l:"30 минут"},{m:60,meat:4,risk:.60,l:"1 час"},{m:240,meat:8,risk:.80,l:"4 часа"}];
 var HHIRE=[3,5,8],HMAX=3;
 var HLOSS=["🐺 его утащили волки","🌲 он заблудился в чаще","🐻 он не вернулся с медвежьей тропы","🏞️ он сорвался в овраг"];
 function fmOn(){return !!(s.fm&&uOn("exp"))}
@@ -3867,7 +3867,7 @@ function huntHtml(){const F=s.fm,H=F.hunt;let h='';if(!H){if(hSel===null)hSel=F.
  if(!F.hu.length)return h+'<p class="xsub fmc">Найми охотника за хлеб — он будет добывать мясо 🥩 для пирогов.</p>';
  if(hSel===null)hSel=F.hu.map(x=>x.id);hSel=hSel.filter(id=>F.hu.some(z=>z.id===id));
  const sel=F.hu.filter(x=>hSel.includes(x.id)),meat=sel.reduce((a,x)=>a+HUNT[hDur].meat+((x.xp||0)>=5?1:0),0),risk=sel.length?Math.round(sel.reduce((a,x)=>a+hRisk(x,hDur),0)/sel.length*100):0;
- h+='<div class="xtabs f2 hdur">'+HUNT.map((d,i)=>'<button data-hd="'+i+'" class="'+(hDur===i?"on":"")+'">⏱ '+d.l+'<small>'+FIC.m+d.meat+' за охотника</small></button>').join("")+'</div>';
+ h+='<div class="xtabs f2 hdur">'+HUNT.map((d,i)=>'<button data-hd="'+i+'" class="'+(hDur===i?"on":"")+'">⏱ '+d.l+'<small>'+FIC.m+d.meat+' за охотника</small><small class="hrk">риск '+Math.round(d.risk*100)+'%</small></button>').join("")+'</div>';
  h+='<label class="hrat"><input type="checkbox" id="hrat"'+(hRat?" checked":"")+'><span>Дать паёк: '+FIC.b+' 1 на охотника — риск пропасть вдвое меньше</span></label>';
  h+='<div class="hsum"><span>Добыча: <b>'+FIC.m+' '+meat+'</b></span><span>Риск пропасть: <b>'+risk+'%</b> на каждого</span></div>';
  const ratC=hRat?sel.length:0,can=sel.length&&F.br>=ratC;
@@ -4316,6 +4316,10 @@ if(typeof layoutBg==="function"){var _lb=layoutBg;layoutBg=function(){_lb.apply(
 <script>/* мельница в таком же деревянном окне, как таверна */
 (function(){try{if(typeof showMill!=="function")return;var _m=showMill;showMill=function(){var r=_m.apply(this,arguments);try{var C=$("card"),w=$("fmwin");if(C&&w){C.classList.add("xwood","ccity","fmwood");if(!w.querySelector(".xhd"))w.insertAdjacentHTML("afterbegin",'<div class="xhd"><span>МЕЛЬНИЦА</span></div>')}}catch(e){}return r};
 var st=document.createElement("style");st.textContent='.fmwood .fmhd h3{color:#ffe3a8}.fmwood .fmhd small{color:#f3e2bf;opacity:.9}.fmwood .fmres span{background:#fffaf0;color:#4a2a10}.fmwood #fmwin>p,.fmwood #fmwin>small{color:#f3e2bf}.fmwood .fpl{color:#ffe3a8!important;border-color:rgba(243,226,191,.45)!important}.fmwood .fpl small{color:#f3e2bf!important}.fmwood .fpl.ok{color:#bff0a0!important}.fmwood .fmres span small{color:#6a4a2a}.fmwood .fmrec,.fmwood .fmrec *:not(button):not(.fmrb){color:#4a2a10}.fmwood .fmrec small{color:#6a4a2a}.fmwood .fmqc{color:#4a2a10}';document.head.appendChild(st)}catch(e){}})();
+</script>
+<script>/* охота: 4 варианта; начатая раньше часовая охота остаётся часовой */
+(function(){try{var H=s.fm&&s.fm.hunt;if(H&&H.d===1&&H.t1-H.t0>=50*60000){H.d=2;save()}}catch(e){}
+try{var st=document.createElement("style");st.textContent=".hdur{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.hdur button{min-width:0}.hdur .hrk{color:#b0402a;font-weight:800}.hdur button.on .hrk{color:#7a1f0c}";document.head.appendChild(st)}catch(e){}})();
 </script>
 </body>
 </html>
