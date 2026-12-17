@@ -1410,6 +1410,8 @@ var RM=(function(){try{return !!JSON.parse(localStorage.getItem("stoneluck")||"{
 const fresh=()=>({wv:1,c:0,e:15,t:0,a:[0,0,0,0],l:0,d:0,n:0,cr:0,ach:{},ts:Date.now(),b:{},mu:0,sh:0,mp:0,city:false,au:[],ex:0,sk:{},cal:{n:0,last:""},tk:{day:"",c:{},l:[],b:0},bo:{lv:1,cd:0,w:{wood:1},best:0,f:0},st:{t:0,ce:0,cs:0,de:0,she:0,mc:0,bw:0,br:0},ck:0});
 let s=Object.assign(fresh(),{snd:true,vib:!RM});
 try{let x=JSON.parse(localStorage.getItem("stoneluck")||"null");/* общий сброс прогресса для всех игроков (новая экономика): сохранения без метки wv=1 обнуляются, настройки звука остаются */if(x&&x.wv!==1){const k={};["snd","vib","vs","vm","noanim"].forEach(n=>{if(n in x)k[n]=x[n]});Object.assign(s,k);x=null;try{localStorage.removeItem("stoneluck");localStorage.removeItem("sl_doff")}catch(e){}}if(x&&typeof x.c==="number"&&Array.isArray(x.a))s=Object.assign(s,x)}catch(e){}s.wv=1;
+/* новые места/инструменты добавляются позже в коде: пока их нет, держим место и инструмент в старых пределах, потом вернём */
+if(s.locv===2&&!s.__lt&&((s.l||0)>5||(s.t||0)>15||(s.vl!=null&&s.vl>5)))s.__lt={l:s.l,t:s.t,vl:s.vl};if(s.__lt){s.l=Math.min(s.__lt.l||0,5);s.t=Math.min(s.__lt.t||0,15);s.vl=s.__lt.vl!=null?Math.min(s.__lt.vl,5):null}
 const $=id=>document.getElementById(id);
 let ac;
 function snd(a){if(!s.snd)return;try{ac=ac||(()=>{try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}return new(window.AudioContext||window.webkitAudioContext)()})();if(ac.state==="suspended")ac.resume();a.forEach(([fq,t0,du,ty,vo,to])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(fq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+du);g.gain.setValueAtTime(vo,t);g.gain.exponentialRampToValueAtTime(.001,t+du);o.connect(g);g.connect(sfxOut());o.start(t);o.stop(t+du)})}catch(e){}}
@@ -4197,6 +4199,7 @@ A.forEach(x=>{x.g=OLD2NEW[x.g]});
 const NA=[{at:5,n:"Насосная драга",g:2,r:60,c:12000,c0:60000,img:"a_drg",col:"#4a8aa0"},{at:9,n:"Ледовый комбайн",g:5,r:165,c:60000,c0:1100000,img:"a_ice",col:"#9ab8d0"},{at:11,n:"Кристаллоуловитель",g:7,r:225,c:100000,c0:3000000,img:"a_cry",col:"#b070d0"}];
 NA.forEach(a=>{const base=Object.assign({},A[Math.min(a.at,A.length-1)]);A.splice(a.at,0,Object.assign(base,{n:a.n,g:a.g,r:a.r,c:a.c,c0:a.c0,col:a.col}));AIMG.splice(a.at,0,NIMG[a.img])});
 /* миграция сохранения */
+if(s.__lt){s.l=s.__lt.l;s.t=s.__lt.t;s.vl=s.__lt.vl;delete s.__lt;save()}
 if(s.locv!==2){const T2=[0,1,2,3,4,5,6,9,10,11,12,13,16,17,20,21];
  if(s.locv==null){s.l=OLD2NEW[Math.min(5,s.l||0)];if(s.vl!=null)s.vl=OLD2NEW[Math.min(5,s.vl)];s.t=T2[Math.min(15,s.t||0)];
   const a=s.a||[],u=s.au||[];[5,9,11].forEach(i=>{if(a.length>=i)a.splice(i,0,0);if(u.length>=i)u.splice(i,0,0)});s.a=a;s.au=u}
