@@ -1358,6 +1358,12 @@ html.noanim .sln,html.noanim .sty{animation:none}
 <div id="toast" role="status"></div>
 <div id="evt" hidden></div><div id="modal" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 <script>
+/* показ ошибок на экране (для поиска сбоев на телефонах) */
+(function(){var shown={};function show(m){try{if(shown[m])return;shown[m]=1;var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1010;color:#fff;font:12px/1.35 monospace;padding:10px 12px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.5);white-space:pre-wrap;word-break:break-word;max-height:45vh;overflow:auto";d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d);d.textContent="⚠️ Ошибка в игре (сделайте скриншот и нажмите, чтобы закрыть):\n"}d.textContent+="\n• "+m}catch(e){}}
+window.addEventListener("error",function(e){show((e.message||"?")+" (строка "+(e.lineno||"?")+":"+(e.colno||"?")+")"+(e.error&&e.error.stack?"\n"+String(e.error.stack).split("\n").slice(0,4).join("\n"):""))});
+window.addEventListener("unhandledrejection",function(e){show("Promise: "+(e.reason&&(e.reason.message||e.reason)))})})();
+</script>
+<script>
 function VL(){return(typeof s!=="undefined"&&s&&s.vl!=null&&s.vl<s.l)?s.vl:(typeof s!=="undefined"&&s?s.l:0)}
 
 var MUMAX=9;
