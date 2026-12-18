@@ -1700,7 +1700,7 @@ $("bStat").onclick=()=>{snd(S.cup);vib(10);showStats()};
 pC=s.c;pD=s.d;pS=s.sh;
 if(s.bo.f){s.bo.f=0;s.bo.cd=Date.now()+3600000}
 chkDay();
-offline();pb();render();
+/* баланс: автоматика −40% (до подсчёта офлайн-дохода) */A.forEach(x=>{if(!x._sc){x.r*=0.6;x._sc=1}});offline();pb();render();
 /* ===== FX v4: раскол камня, эффекты тапа, обучение, музыка ===== */
 const CKN=30;
 if(s.ck==null)s.ck=0;if(s.mus==null)s.mus=true;if(s.st.br==null)s.st.br=0;
@@ -4347,6 +4347,9 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
  if(b.dataset.fa==="hunt"){huntMeet()}
  else{var n=Math.floor(s.fm.f);if(n<1)return;s.fm.w+=n;s.fm.f-=n;snd(S.buy);vib([15,20,30]);toast("🌾 Собрано пшена: +"+n);save();showMill()}}catch(x){}},true);
 (function(){var st=document.createElement("style");st.textContent=".fpl[data-fa]{font:inherit;cursor:pointer;width:100%}.fmwood .fpl.ok,.fpl.ok[data-fa]{color:#3e2410!important;text-shadow:none!important}";document.head.appendChild(st)})();
+</script>
+<script>/* баланс: автоматика и питомцы −40% */
+(function(){try{A.forEach(function(x){if(!x._sc){x.r*=0.6;x._sc=1}});SHOP.pet.forEach(function(P){P.r=P.r*0.6});if(typeof render==="function")render()}catch(e){}})();
 </script>
 </body>
 </html>
