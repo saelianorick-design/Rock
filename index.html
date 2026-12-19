@@ -4297,7 +4297,9 @@ setInterval(place,250);addEventListener("resize",place);place()}catch(e){}})();
 </script>
 <script>/* свёрнутая панель: камень остаётся на месте (высота сцены как при развёрнутой панели) */
 (function(){try{if(typeof ptogUI!=="function")return;
-function keep(){var P=$("panel"),st=$("stage");if(!P||!st)return;
+function dropFx(){/* шут (гость) и магазин опускаются вместе со шторкой */var P=$("panel"),st=$("stage");if(!P||!st)return;var gap=s.pcol?Math.max(0,P.getBoundingClientRect().top-st.getBoundingClientRect().bottom-10):0;
+ ["gstb","shopb"].forEach(function(id){var e=$(id);if(!e)return;e.style.transition="translate .35s ease";e.style.translate=gap?("0 "+Math.round(gap)+"px"):""})}
+function keep(){setTimeout(dropFx,0);var P=$("panel"),st=$("stage");if(!P||!st)return;
  if(s.pcol){st.style.flex="";P.style.marginTop="";P.classList.remove("col");var h=st.getBoundingClientRect().height;P.classList.add("col");
   if(h>0){st.style.flex="0 0 "+h+"px";P.style.marginTop="auto"}}
  else{st.style.flex="";P.style.marginTop=""}}
